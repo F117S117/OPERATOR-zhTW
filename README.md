@@ -1,10 +1,10 @@
 # OPERATOR 繁體中文（台灣軍武術語）漢化包說明
 
-適用遊戲：**OPERATOR**（Steam AppID: `1913370`，V10 / Unity 6.6 IL2CPP x64）  
-核心元件：**BepInEx 6 Bleeding Edge IL2CPP (#794)** ＋ **XUnity.AutoTranslator v5.6.4 (BepInEx-IL2CPP)**
+適用遊戲：**OPERATOR**（Steam AppID: `1913370`，V10 / Hotfix 3+ / Unity 6.6 & 6.7 IL2CPP x64）  
+核心元件：**BepInEx 6 Bleeding Edge IL2CPP (#794)** ＋ **Cpp2IL 2022.1.0-development.1788**（Unity 6.7 / IL2CPP metadata v112 修正）＋ **XUnity.AutoTranslator v5.6.4 (BepInEx-IL2CPP)**
 
 本漢化包採用「**精翻台灣軍武詞庫優先 ＋ 即時翻譯備援 ＋ 台灣用語後處理校正**」機制：
-- 內建 **566 條**手動校訂的繁體中文 UI 與軍武／改槍詞彙（含 V10 主選單實機字串、Title Case 與全大寫版本），保留真實槍械與配件型號（例如 HK416A5、M4A1、EOTech、PEQ-15）。
+- 內建 **569 條**手動校訂的繁體中文 UI 與軍武／改槍詞彙（含 V10 主選單實機字串、Title Case 與全大寫版本），保留真實槍械與配件型號（例如 HK416A5、M4A1、EOTech、PEQ-15）。
 - 針對尚未收錄的新介面文字，預設透過 Google 翻譯 v2 即時補翻並自動快取，並透過 `_Postprocessors.txt` 自動修正機翻常見誤譯（如 `充電手柄 → 拉機柄`、`上接收器 → 上機匣`、`盤子載體 → 攜板背心`、`抑制器 → 滅音器`、`激光 → 雷射` 等）。
 - 透過 XUnity v5.6.4 內建的系統字體載入機制，直接使用 Windows 內建的 **微軟正黑體（Microsoft JhengHei）**，避免中文變成方塊字（□）。
 
@@ -14,8 +14,8 @@
 
 | 檔案名稱 | 適用情境 | 說明 |
 | :--- | :--- | :--- |
-| `OPERATOR_zhTW_FullPack.zip` | **推薦 / 離線安裝** | 已內含官方 BepInEx 6 `#794` 與 XUnity.AutoTranslator `v5.6.4`，解壓後雙擊即可離線安裝。 |
-| `OPERATOR_zhTW_LightPack.zip` | 輕量下載 | 僅含安裝腳本、設定檔與詞庫；執行時會自動從 `builds.bepinex.dev` 與 GitHub 下載官方元件。 |
+| `OPERATOR_zhTW_FullPack.zip` | **推薦 / 離線安裝** | 已內含官方 BepInEx 6 `#794`、`Cpp2IL 2022.1.0-development.1788`（Unity 6.7 v112 修正）與 XUnity.AutoTranslator `v5.6.4`，解壓後雙擊即可離線安裝。 |
+| `OPERATOR_zhTW_LightPack.zip` | 輕量下載 | 僅含安裝腳本、設定檔與詞庫；執行時會自動從 `builds.bepinex.dev`、`nuget.samboy.dev` 與 GitHub 下載官方元件。 |
 
 ---
 
@@ -31,7 +31,8 @@
 
 > **⚠️ 首次啟動注意事項（必看）**
 > - 第一次啟動遊戲時，會額外跳出一個黑色主控台視窗（BepInEx），這是正常現象，**請勿關閉**。
-> - 由於 *OPERATOR* V10 為 Unity 6.6 IL2CPP 架構，BepInEx 首次啟動需要產生 interop 對應檔，**請保持網路連線並耐心等待約 1～3 分鐘**直到進入主選單；之後每次啟動都會很快。
+> - 由於 *OPERATOR* V10 Hotfix 3+ 已升級為 **Unity 6.7（IL2CPP metadata v112）**，本漢化包已內建官方上游 **`Cpp2IL 2022.1.0-development.1788`**（`SamboyCoding/Cpp2IL` PR #636/#637）修正舊版 `Il2CppMetadata.cs` / `Unable to execute IL2CPP chainloader` 崩潰問題。
+> - BepInEx 首次啟動需要產生 interop 對應檔，**請保持網路連線並耐心等待約 1～3 分鐘**直到進入主選單；之後每次啟動都會很快。
 
 ---
 
@@ -96,4 +97,5 @@ FallbackEndpoint=
 - 本工具僅供個人單機／好友體驗繁體中文介面使用，**請勿用於作弊或竄改多人對戰邏輯**。
 - 上游官方元件來源（皆無修改原檔）：
   - [BepInEx Bleeding Edge (#794)](https://builds.bepinex.dev/projects/bepinex_be)
+  - [SamboyCoding/Cpp2IL (2022.1.0-development.1788)](https://github.com/SamboyCoding/Cpp2IL)（`nuget.samboy.dev`）
   - [XUnity.AutoTranslator v5.6.4](https://github.com/bbepis/XUnity.AutoTranslator/releases)

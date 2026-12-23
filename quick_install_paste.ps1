@@ -4,6 +4,8 @@
   try{[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12}catch{}
   $bepUrl='https://builds.bepinex.dev/projects/bepinex_be/794/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.794%2B54792c7.zip'
   $xuaUrl='https://github.com/bbepis/XUnity.AutoTranslator/releases/download/v5.6.4/XUnity.AutoTranslator-BepInEx-IL2CPP-5.6.4.zip'
+  $cppCoreUrl='https://nuget.samboy.dev/v3/package/samboy063.cpp2il.core/2022.1.0-development.1788/samboy063.cpp2il.core.2022.1.0-development.1788.nupkg'
+  $libCppUrl='https://nuget.samboy.dev/v3/package/samboy063.libcpp2il/2022.1.0-development.1788/samboy063.libcpp2il.2022.1.0-development.1788.nupkg'
   if(Get-Process -Name 'OPERATOR' -ErrorAction SilentlyContinue){Write-Host '[警告] 請先關閉 OPERATOR.exe 再安裝。' -ForegroundColor Yellow;return}
   $roots=[System.Collections.Generic.List[string]]::new()
   foreach($r in @(@{P='HKCU:\Software\Valve\Steam';N='SteamPath'},@{P='HKLM:\SOFTWARE\WOW6432Node\Valve\Steam';N='InstallPath'})){
@@ -33,15 +35,24 @@
   $tmp=Join-Path ([IO.Path]::GetTempPath()) ('op_zhtw_'+[guid]::NewGuid().ToString('N'))
   New-Item -ItemType Directory -Path $tmp -Force|Out-Null
   try{
-    $bz=Join-Path $tmp 'bep.zip';$xz=Join-Path $tmp 'xua.zip'
-    Write-Host '(1/3) 下載 BepInEx 6 IL2CPP #794...' -ForegroundColor Cyan
+    $bz=Join-Path $tmp 'bep.zip';$xz=Join-Path $tmp 'xua.zip';$cz=Join-Path $tmp 'cpp_core.zip';$lz=Join-Path $tmp 'libcpp.zip'
+    Write-Host '(1/4) 下載 BepInEx 6 IL2CPP #794...' -ForegroundColor Cyan
     Invoke-WebRequest -Uri $bepUrl -OutFile $bz -UseBasicParsing
-    Write-Host '(2/3) 下載 XUnity.AutoTranslator v5.6.4...' -ForegroundColor Cyan
+    Write-Host '(2/4) 下載 XUnity.AutoTranslator v5.6.4...' -ForegroundColor Cyan
     Invoke-WebRequest -Uri $xuaUrl -OutFile $xz -UseBasicParsing
-    Write-Host '(3/3) 解壓縮並套用繁體中文設定與詞庫...' -ForegroundColor Cyan
+    Write-Host '(3/4) 下載 Cpp2IL 1788 (Unity 6.7 v112 修正)...' -ForegroundColor Cyan
+    Invoke-WebRequest -Uri $cppCoreUrl -OutFile $cz -UseBasicParsing
+    Invoke-WebRequest -Uri $libCppUrl -OutFile $lz -UseBasicParsing
+    Write-Host '(4/4) 解壓縮並套用繁體中文設定與詞庫...' -ForegroundColor Cyan
     Expand-Archive -LiteralPath $bz -DestinationPath $gameDir -Force
     Expand-Archive -LiteralPath $xz -DestinationPath $gameDir -Force
+    Expand-Archive -LiteralPath $cz -DestinationPath (Join-Path $tmp 'cc') -Force
+    Expand-Archive -LiteralPath $lz -DestinationPath (Join-Path $tmp 'lc') -Force
+    Copy-Item -LiteralPath (Join-Path $tmp 'cc\lib\netstandard2.0\Cpp2IL.Core.dll') -Destination (Join-Path $gameDir 'BepInEx\core\Cpp2IL.Core.dll') -Force
+    Copy-Item -LiteralPath (Join-Path $tmp 'lc\lib\net6.0\LibCpp2IL.dll') -Destination (Join-Path $gameDir 'BepInEx\core\LibCpp2IL.dll') -Force
   }finally{Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue}
+  $interopDir=Join-Path $gameDir 'BepInEx\interop'
+  if(Test-Path -LiteralPath $interopDir){Remove-Item -LiteralPath $interopDir -Recurse -Force -ErrorAction SilentlyContinue}
   $cfgDir=Join-Path $gameDir 'BepInEx\config'
   $txtDir=Join-Path $gameDir 'BepInEx\Translation\zh-TW\Text'
   New-Item -ItemType Directory -Path $cfgDir,$txtDir -Force|Out-Null
@@ -95,6 +106,8 @@ Lone Wolf=單人行動
 HOST GAME=建立房間
 Host Game=建立房間
 Create a lobby=建立房間大廳
+Find a squad=尋找小隊
+MODDED CLIENT=已載入模組
 SERVER BROWSER=伺服器列表
 Server Browser=伺服器列表
 EDIT LOADOUT=編輯武裝配置

@@ -1,7 +1,7 @@
 ﻿# =============================================================================
 # OPERATOR 繁體中文（台灣軍武術語）漢化包 - 一鍵安裝程式
-# 適用版本: OPERATOR V10 (Unity 6.6 IL2CPP x64, Steam AppID: 1913370)
-# 內建元件: BepInEx 6 IL2CPP (#794) + XUnity.AutoTranslator v5.6.4 (IL2CPP)
+# 適用版本: OPERATOR V10 Hotfix 3+ (Unity 6.6 / 6.7 IL2CPP x64, Steam AppID: 1913370)
+# 內建元件: BepInEx 6 IL2CPP (#794 + Cpp2IL 1788 Unity 6.7 Patch) + XUnity.AutoTranslator v5.6.4 (IL2CPP)
 # =============================================================================
 
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
@@ -13,8 +13,12 @@ try {
 } catch {
 }
 
-$BepInExUrl = "https://builds.bepinex.dev/projects/bepinex_be/794/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.794%2B54792c7.zip"
-$XUnityUrl  = "https://github.com/bbepis/XUnity.AutoTranslator/releases/download/v5.6.4/XUnity.AutoTranslator-BepInEx-IL2CPP-5.6.4.zip"
+$BepInExUrl    = "https://builds.bepinex.dev/projects/bepinex_be/794/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.794%2B54792c7.zip"
+$XUnityUrl     = "https://github.com/bbepis/XUnity.AutoTranslator/releases/download/v5.6.4/XUnity.AutoTranslator-BepInEx-IL2CPP-5.6.4.zip"
+$Cpp2IlCoreUrl = "https://nuget.samboy.dev/v3/package/samboy063.cpp2il.core/2022.1.0-development.1788/samboy063.cpp2il.core.2022.1.0-development.1788.nupkg"
+$LibCpp2IlUrl  = "https://nuget.samboy.dev/v3/package/samboy063.libcpp2il/2022.1.0-development.1788/samboy063.libcpp2il.2022.1.0-development.1788.nupkg"
+$StableNameUrl = "https://nuget.samboy.dev/v3/package/stablenamedotnet/0.1.0-development.1788/stablenamedotnet.0.1.0-development.1788.nupkg"
+$WasmDisasmUrl = "https://nuget.samboy.dev/v3/package/samboy063.wasmdisassembler/2022.1.0-development.1788/samboy063.wasmdisassembler.2022.1.0-development.1788.nupkg"
 
 function Find-OperatorDir {
     $steamRoots = New-Object System.Collections.Generic.List[string]
@@ -118,7 +122,7 @@ function Copy-TreePreservingUserFile {
 
 Write-Host "============================================================" -ForegroundColor Cyan
 Write-Host "  OPERATOR 繁體中文漢化包 - 一鍵安裝程式 (Taiwan zh-TW)" -ForegroundColor Cyan
-Write-Host "  BepInEx 6 IL2CPP #794 + XUnity.AutoTranslator v5.6.4" -ForegroundColor Cyan
+Write-Host "  BepInEx 6 IL2CPP (#794 + Cpp2IL 1788 Unity 6.7 Patch) + XUnity.AutoTranslator v5.6.4" -ForegroundColor Cyan
 Write-Host "============================================================" -ForegroundColor Cyan
 Write-Host ""
 
@@ -200,18 +204,41 @@ if ($isFullPack) {
     try {
         $bepZip = Join-Path $tempDir "BepInEx-IL2CPP.zip"
         $xuaZip = Join-Path $tempDir "XUnity-AutoTranslator-IL2CPP.zip"
+        $cppCoreZip = Join-Path $tempDir "cpp2il_core_1788.zip"
+        $libCppZip  = Join-Path $tempDir "libcpp2il_1788.zip"
+        $stableZip  = Join-Path $tempDir "stablename_1788.zip"
+        $wasmZip    = Join-Path $tempDir "wasmdisasm_1788.zip"
 
-        Write-Host "  (1/4) 正在下載 BepInEx 6 IL2CPP (#794)..." -ForegroundColor White
+        Write-Host "  (1/5) 正在下載 BepInEx 6 IL2CPP (#794)..." -ForegroundColor White
         Invoke-WebRequest -Uri $BepInExUrl -OutFile $bepZip -UseBasicParsing
 
-        Write-Host "  (2/4) 正在下載 XUnity.AutoTranslator v5.6.4 (IL2CPP)..." -ForegroundColor White
+        Write-Host "  (2/5) 正在下載 XUnity.AutoTranslator v5.6.4 (IL2CPP)..." -ForegroundColor White
         Invoke-WebRequest -Uri $XUnityUrl -OutFile $xuaZip -UseBasicParsing
 
-        Write-Host "  (3/4) 正在解壓縮 BepInEx 與 XUnity.AutoTranslator 到遊戲目錄..." -ForegroundColor White
+        Write-Host "  (3/5) 正在下載 Cpp2IL 2022.1.0-development.1788 (Unity 6.7 v112 支援)..." -ForegroundColor White
+        Invoke-WebRequest -Uri $Cpp2IlCoreUrl -OutFile $cppCoreZip -UseBasicParsing
+        Invoke-WebRequest -Uri $LibCpp2IlUrl  -OutFile $libCppZip -UseBasicParsing
+        Invoke-WebRequest -Uri $StableNameUrl -OutFile $stableZip -UseBasicParsing
+        Invoke-WebRequest -Uri $WasmDisasmUrl -OutFile $wasmZip -UseBasicParsing
+
+        Write-Host "  (4/5) 正在解壓縮 BepInEx、XUnity 與 Unity 6.7 修正元件..." -ForegroundColor White
         Expand-Archive -LiteralPath $bepZip -DestinationPath $gameDir -Force
         Expand-Archive -LiteralPath $xuaZip -DestinationPath $gameDir -Force
 
-        Write-Host "  (4/4) 正在套用 OPERATOR 繁體中文設定與精翻詞庫..." -ForegroundColor White
+        $coreDir = Join-Path $gameDir "BepInEx\core"
+        $cppPkgs = @(
+            @{ Zip = $cppCoreZip; Sub = "cpp_core"; Rel = "lib\netstandard2.0\Cpp2IL.Core.dll"; Dest = "Cpp2IL.Core.dll" },
+            @{ Zip = $libCppZip;  Sub = "lib_cpp";  Rel = "lib\net6.0\LibCpp2IL.dll";           Dest = "LibCpp2IL.dll" },
+            @{ Zip = $stableZip;  Sub = "stable";   Rel = "lib\netstandard2.0\StableNameDotNet.dll"; Dest = "StableNameDotNet.dll" },
+            @{ Zip = $wasmZip;    Sub = "wasm";     Rel = "lib\net6.0\WasmDisassembler.dll";    Dest = "WasmDisassembler.dll" }
+        )
+        foreach ($pkg in $cppPkgs) {
+            $extractDir = Join-Path $tempDir $pkg.Sub
+            Expand-Archive -LiteralPath $pkg.Zip -DestinationPath $extractDir -Force
+            Copy-Item -LiteralPath (Join-Path $extractDir $pkg.Rel) -Destination (Join-Path $coreDir $pkg.Dest) -Force
+        }
+
+        Write-Host "  (5/5) 正在套用 OPERATOR 繁體中文設定與精翻詞庫..." -ForegroundColor White
         Copy-TreePreservingUserFile -SourceDir $configBepDir -DestDir (Join-Path $gameDir "BepInEx") -PreserveRelativePath "Translation\zh-TW\Text\_AutoGeneratedTranslations.txt"
     } finally {
         if (Test-Path -LiteralPath $tempDir) {
@@ -220,12 +247,19 @@ if ($isFullPack) {
     }
 }
 
+# 清除舊版或失敗的 IL2CPP interop 快取，確保下次啟動產生 Unity 6.7 對應檔
+$interopDir = Join-Path $gameDir "BepInEx\interop"
+if (Test-Path -LiteralPath $interopDir) {
+    Remove-Item -LiteralPath $interopDir -Recurse -Force -ErrorAction SilentlyContinue
+    Write-Host "[更新] 已清除舊版 IL2CPP interop 快取，下次啟動將自動重新產生 Unity 6.7 對應檔。" -ForegroundColor DarkCyan
+}
+
 # 寫入安裝清單供移除程式識別
 $manifestPath = Join-Path $gameDir "BepInEx\operator_zhTW_manifest.txt"
 $manifestContent = @(
     "pack=OPERATOR_zhTW"
     "mode=" + ($(if ($isFullPack) { "FullPack" } else { "LightPack" }))
-    "bepinex_build=6.0.0-be.794+54792c7"
+    "bepinex_build=6.0.0-be.794+54792c7+cpp2il.1788"
     "xunity_version=5.6.4"
     "installed_at=" + (Get-Date -Format "yyyy-MM-dd HH:mm:ss")
     "files=winhttp.dll,doorstop_config.ini,.doorstop_version,changelog.txt,dotnet,BepInEx"
